@@ -116,6 +116,12 @@ web.setOnClosed(() -> ...);                          // the native side closed i
 web.dispose();                                       // done with it: closes the view
 ```
 
+The runtime needs the native library. `forLibrary(name, path, ...)` takes a file `path` (a fresh `cargo build`,
+what the showcase uses), or a library `name` it loads from the class path. When `swaswa-webview` is built after
+`cargo build -p swaswa-webview-dylib`, its jar carries the library at `natives/windows-x64/swaswa_webview.dll`, so a
+dependent module can load it by name with no Rust toolchain of its own:
+`WebviewRuntime.forLibrary("swaswa_webview", null, Duration.ofSeconds(30))`.
+
 **Mode OVERLAY** (the default): the page is an undecorated top-level window owned by the pane's stage, placed over
 the part of the pane that shows, in physical pixels (each monitor's origin and scale; mixed DPI and monitors at
 negative coordinates included). It follows layout, scrolling, window moves and resizes, render-scale and monitor
@@ -142,8 +148,18 @@ its constructors, as FXML does, needs the `WebviewClient` class).
   owned windows without focus (`with_focused(false)`, in packages/crates/webview).
 - **Partly scrolled**: the window covers only the part of the pane that shows, so the page's viewport shrinks and
   the page re-lays out to it rather than being clipped.
+- **Clipping**: it isn't a scene node, so JavaFX doesn't clip it. Inside a `ScrollPane` (or any clipped ancestor) it
+  tracks the pane's visible rectangle (above), but it won't follow a rounded-corner or arbitrary `setClip(...)`
+  shape — it always draws as a plain axis-aligned rectangle.
+- **Effects and transforms**: for the same reason, JavaFX effects (drop shadows, blurs), node `opacity`, rotations
+  and scales set on the pane or an ancestor don't apply to the page. It always draws unrotated, unscaled and fully
+  opaque.
 - It trails programmatic moves by about a frame (JavaFX moves its own window on the next pulse) and fast drags
   by a request.
+
+Because each pane is a native window carrying all of the limits above, use one `WebviewPaneMfx` per large area — a
+window or a big content region (a chat or message pane) — never one per small component. Many small overlays
+multiply the airspace, activation and clipping costs for little gain.
 
 ### JVM flags
 

@@ -177,5 +177,53 @@
                 </plugins>
             </build>
         </profile>
+
+        <!-- Automatic bundling: once `cargo build -p swaswa-webview-dylib` has produced the debug library
+             (rust-target/debug per .cargo/config.toml), a packaged jar carries it at
+             natives/windows-x64/swaswa_webview.dll, so a module that adds swaswa-webview as a dependency gets the
+             native library and loads it with `swaswa.webview.library.name=swaswa_webview` — no Rust toolchain
+             needed on the consumer's side. Off when the file is absent (the default Java-only build builds no
+             native library) and off when webview.native.dir is set (the manual bundle-native profile above then
+             handles release or other-platform packaging). -->
+        <profile>
+            <id>bundle-native-debug</id>
+            <activation>
+                <file>
+                    <exists>${basedir}/../../../rust-target/debug/swaswa_webview.dll</exists>
+                </file>
+                <property>
+                    <name>!webview.native.dir</name>
+                </property>
+            </activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-resources-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>bundle-native-debug</id>
+                                <phase>process-resources</phase>
+                                <goals>
+                                    <goal>copy-resources</goal>
+                                </goals>
+                                <configuration>
+                                    <outputDirectory>${project.build.outputDirectory}/natives/windows-x64</outputDirectory>
+                                    <resources>
+                                        <resource>
+                                            <directory>${project.basedir}/../../../rust-target/debug</directory>
+                                            <filtering>false</filtering>
+                                            <includes>
+                                                <include>swaswa_webview.dll</include>
+                                            </includes>
+                                        </resource>
+                                    </resources>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
     </profiles>
 </project>

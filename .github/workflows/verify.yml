@@ -11,10 +11,28 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-      - run: mvn -B -ntp verify
       - run: rustup toolchain install stable --profile minimal --component clippy
+      # Build the native webview library before `mvn verify` so the Java smoke tests can load it instead of
+      # being skipped. `.cargo/config.toml` puts the target dir at rust-target.
+      - run: cargo +stable build --locked -p swaswa-webview-dylib
+      # Point the smoke tests at the library (WebviewNativeSmokeTest, WebviewPaneSmokeTest) and turn the window
+      # tests on (NativeWindowHandleSmokeTest); all three are @EnabledIfSystemProperty-gated and skipped without
+      # these. Surefire forwards these -D properties to the forked test JVM.
+      - run: mvn -B -ntp verify "-Dswaswa.webview.library.path=${{ github.workspace }}\rust-target\debug\swaswa_webview.dll" "-Dswaswa.fx.windowTests=true"
+      # The bundle-native-debug profile should have copied the library into the webview jar (so consumers that
+      # add swaswa-webview as a dependency get it). Fail the build if it is missing.
+      - name: Check the native library is bundled in swaswa-webview.jar
+        run: |
+          $jar = Get-ChildItem packages/lib/webview/target/*.jar |
+            Where-Object { $_.Name -notlike '*-sources.jar' -and $_.Name -notlike '*-javadoc.jar' } |
+            Select-Object -First 1
+          if (-not $jar) { Write-Error 'no swaswa-webview jar found'; exit 1 }
+          $entries = & "$env:JAVA_HOME\bin\jar" tf $jar.FullName
+          if ($entries -notcontains 'natives/windows-x64/swaswa_webview.dll') {
+            Write-Error "natives/windows-x64/swaswa_webview.dll not bundled in $($jar.Name)"; exit 1
+          }
+          Write-Host "OK: $($jar.Name) carries natives/windows-x64/swaswa_webview.dll"
       - run: cargo +stable test --locked -p swaswa-webview-ffi --no-default-features
       - run: cargo +stable test --locked -p swaswa-webview-ffi --features bridge
       - run: cargo +stable test --locked --workspace
       - run: cargo +stable clippy --locked --workspace --all-targets -- -D warnings
-      - run: cargo +stable build --locked -p swaswa-webview-dylib
