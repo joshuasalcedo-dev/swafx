@@ -320,6 +320,17 @@ public final class WebviewClient {
     call(subject(view, "detach"), bytes(body), "application/json");
   }
 
+  /**
+   * Re-owns an open owned window (opened with {@link WindowOptions#ownerWindow}) to a new owner, its
+   * native handle (HWND), keeping its page: a host moves it between its windows (a detached MDI frame,
+   * say) without the view being recreated. Place it again after with {@link #bounds} (feature {@code
+   * dock}; Windows). {@code 400} for a view that is embedded and has no window of its own.
+   */
+  public void setOwner(String view, long ownerWindow) {
+    ObjectNode body = JsonNodeFactory.instance.objectNode().put("ownerWindow", ownerWindow);
+    call(subject(view, "set-owner"), bytes(body), "application/json");
+  }
+
   /** Where a window's client area is on the screen, physical pixels, and its scale (feature {@code dock}). */
   public ClientArea clientArea(String view) {
     JsonNode c = json(call(subject(view, "client"), new byte[0], "application/json"));

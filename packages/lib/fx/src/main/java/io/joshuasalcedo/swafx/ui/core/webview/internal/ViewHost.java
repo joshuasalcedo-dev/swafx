@@ -21,6 +21,10 @@ public interface ViewHost {
 
     void hide(String view);
 
+    /// Re-owns the open view to a new owner window (an HWND), keeping its page: for moving the overlay
+    /// to another stage (a detached MDI frame) without recreating it. Windows.
+    void setOwner(String view, long ownerWindow);
+
     void navigate(String view, String url);
 
     void loadHtml(String view, String html);

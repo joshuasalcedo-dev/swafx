@@ -78,8 +78,10 @@ import tools.jackson.databind.JsonNode;
 /// - **Hidden** while the stage is iconified, the pane (or an ancestor) is invisible, detached, zero-size or
 ///   scrolled fully out of view, or a popup it hides for overlaps it; shown again when that ends.
 /// - **Closed** by [#dispose()], and when its stage closes (JavaFX does not tell hide from close): showing the
-///   stage again, or moving the pane to another window, opens a new view with the current [#urlProperty()] or
-///   [#htmlProperty()].
+///   stage again opens a new view with the current [#urlProperty()] or [#htmlProperty()].
+/// - **Moved to another window** (an MDI frame detached into its own stage, and back): the live view is re-owned
+///   to the new window, keeping its page — no reload, the DOM and JS live on. The view is re-owned once the new
+///   window is showing; it stays hidden until then.
 ///
 /// ## Airspace
 ///
@@ -157,6 +159,7 @@ public class WebviewPaneMfx extends Region {
     // ---- JavaFX thread
     private int generation;
     private @Nullable Window viewWindow;
+    private long ownerHwnd;
     private Content shown = Content.BLANK;
     private boolean htmlIsLatest;
     private @Nullable PhysicalRect lastBounds;
@@ -172,6 +175,7 @@ public class WebviewPaneMfx extends Region {
 
     // ---- worker thread only
     private @Nullable String sentView;
+    private long sentOwner;
     private @Nullable PhysicalRect sentBounds;
     private boolean sentVisible;
 
@@ -180,6 +184,10 @@ public class WebviewPaneMfx extends Region {
     private final ChangeListener<Boolean> showing = (obs, was, now) -> {
         if (!now && viewWindow != null) {
             closeView(State.WAITING, "The window closed; the page opens again when it shows.");
+        } else if (now) {
+            // a window the view was re-owned to (an MDI frame detached into a not-yet-shown stage) is
+            // showing now: resolve its handle so the next update re-owns the live view to it
+            resolveOwner();
         }
         update();
     };
@@ -530,10 +538,46 @@ public class WebviewPaneMfx extends Region {
             }
         }
         if (viewWindow != null && now != null && now != viewWindow) {
-            // owned by another window now: a new view, owned by the new one
-            closeView(State.WAITING, "Loading…");
+            // the pane moved to another window (e.g. an MDI frame detached): re-own the live view to it
+            reownOrReopen(now);
         }
         update();
+    }
+
+    /// The pane's window changed under an open view (e.g. an MDI frame detached into its own stage).
+    /// Re-owns the live native view to the new window so its page survives (no reload); the following
+    /// [#update] re-places it over that window. When the new window is not showing yet, the owner is
+    /// resolved once it shows ([#showing]); until then the view stays alive but hidden. Falls back to a
+    /// fresh view only when there is no page to keep yet (still opening) or a showing window has no
+    /// usable handle.
+    private void reownOrReopen(Window now) {
+        if (viewId.get() == null) {
+            // still OPENING: nothing loaded to keep, and the in-flight open owns the old window
+            closeView(State.WAITING, "Loading…");
+            return;
+        }
+        viewWindow = now;
+        if (now.isShowing() && !resolveOwner()) {
+            // showing, but no handle to own it by: a fresh view is the only option
+            closeView(State.WAITING, "Loading…");
+            return;
+        }
+        LOG.log(System.Logger.Level.DEBUG, "operation=fx.webview.reown view={0}", viewId.get());
+    }
+
+    /// Resolves the current view window's owner handle once it is showing, so the next [#update] re-owns
+    /// the live view to it. False when there is no open view, no showing window, or no usable handle yet.
+    private boolean resolveOwner() {
+        Window w = viewWindow;
+        if (viewId.get() == null || w == null || !w.isShowing()) {
+            return false;
+        }
+        try {
+            ownerHwnd = windows.handle(w);
+            return true;
+        } catch (IllegalStateException e) {
+            return false;
+        }
     }
 
     private void windowsChanged(ListChangeListener.Change<? extends Window> c) {
@@ -625,7 +669,7 @@ public class WebviewPaneMfx extends Region {
         }
         Desired before = desired;
         PhysicalRect rect = p != null ? p.rect() : before != null ? before.bounds() : null;
-        Desired now = new Desired(id, rect, p != null && p.visible());
+        Desired now = new Desired(id, ownerHwnd, rect, p != null && p.visible());
         if (!now.equals(before)) {
             desired = now;
             if (syncQueued.compareAndSet(false, true) && !submit(this::sync)) {
@@ -647,6 +691,7 @@ public class WebviewPaneMfx extends Region {
         Content content = current();
         shown = content;
         viewWindow = p.window();
+        ownerHwnd = owner;
         state.set(State.OPENING);
         PhysicalRect rect = p.rect();
         ViewHost.OpenSpec spec = new ViewHost.OpenSpec(content.url(), content.html(), nativeTitle, owner,
@@ -661,6 +706,7 @@ public class WebviewPaneMfx extends Region {
                 return;
             }
             sentView = id;
+            sentOwner = spec.ownerWindow();
             sentBounds = null;
             sentVisible = false;
             try {
@@ -714,6 +760,16 @@ public class WebviewPaneMfx extends Region {
         }
         ViewHost h = Objects.requireNonNull(host);
         try {
+            if (d.owner() != sentOwner) {
+                // the view moved to another window: re-own it while hidden, then place it anew below
+                if (sentVisible) {
+                    h.hide(d.view());
+                    sentVisible = false;
+                }
+                h.setOwner(d.view(), d.owner());
+                sentOwner = d.owner();
+                sentBounds = null;
+            }
             if (!d.visible()) {
                 if (sentVisible) {
                     h.hide(d.view());
@@ -804,6 +860,7 @@ public class WebviewPaneMfx extends Region {
             } finally {
                 if (id.equals(sentView)) {
                     sentView = null;
+                    sentOwner = 0;
                 }
             }
         });
@@ -865,7 +922,7 @@ public class WebviewPaneMfx extends Region {
     private record Placement(Window window, PhysicalRect rect, boolean visible) {
     }
 
-    private record Desired(String view, @Nullable PhysicalRect bounds, boolean visible) {
+    private record Desired(String view, long owner, @Nullable PhysicalRect bounds, boolean visible) {
     }
 
     private record Content(@Nullable String url, @Nullable String html) {

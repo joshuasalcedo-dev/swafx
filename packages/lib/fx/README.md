@@ -129,6 +129,10 @@ changes; requests go out one at a time from a worker thread, latest wins, and th
 native side. It hides while the stage is iconified or the pane is invisible, detached, zero-size or scrolled out of
 view, and closes on `dispose()` and when the stage closes (it opens again if the stage shows again).
 
+**Across windows**: move the pane to another window — an MDI frame detached into its own stage, and docked back —
+and the live view is re-owned to that window, keeping its page: no reload, the DOM and JS live on (the view is
+re-owned once the new window is showing, and stays hidden until then).
+
 **Airspace**: the page covers anything JavaFX draws in its rectangle. Popup windows owned by the stage (popovers,
 menus, combo lists, tooltips) hide it while they overlap it; pass other windows (a dialog `Stage`) to
 `hideWhile(window)`. Content drawn in the scene under the rectangle can't show above it. Clicking the page gives

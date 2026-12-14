@@ -207,6 +207,8 @@ class WebviewClientFeaturesTest {
     sentAndValid("view.wv-1.detach");
     client.detachFollowingCursor("wv-1", "x", 640, 480);
     assertThat(fake.received.getLast().subject()).isEqualTo("view.wv-1.detach");
+    client.setOwner("wv-1", 4242);
+    sentAndValid("view.wv-1.set-owner");
 
     fake.on("app.cursor", frame -> FakeNative.ok(Payloads.reply("app.cursor").toString()));
     fake.on("app.window-at", frame -> FakeNative.ok(Payloads.reply("app.window-at").toString()));

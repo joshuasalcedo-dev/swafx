@@ -53,6 +53,7 @@ fn take_with(subject: &str, payload: &[u8], _headers: &serde_json::Map<String, V
         ["view", _, "place"] => payload::json::<payload::PlaceBody>(payload).map(|_| ()),
         ["view", _, "adopt"] => payload::json::<payload::AdoptBody>(payload).map(|_| ()),
         ["view", _, "detach"] => payload::json::<payload::DetachBody>(payload).map(|_| ()),
+        ["view", _, "set-owner"] => payload::json::<payload::SetOwnerBody>(payload).map(|_| ()),
         #[cfg(feature = "bridge")]
         ["view", _, "frame", _] => {
             let mut message = crate::frame::Message::new(subject).payload(payload.to_vec());

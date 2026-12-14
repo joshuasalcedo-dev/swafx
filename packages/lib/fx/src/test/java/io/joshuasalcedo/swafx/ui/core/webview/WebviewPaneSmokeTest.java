@@ -166,6 +166,74 @@ class WebviewPaneSmokeTest {
         }
     }
 
+    @Test
+    void detachingToAnotherStageKeepsTheLivePageWithoutReloading() throws Exception {
+        Stage a = fx(Stage::new);
+        Stage b = fx(Stage::new);
+        WebviewPaneMfx pane = fx(() -> {
+            WebviewPaneMfx p = new WebviewPaneMfx(client);
+            p.setHtml(PAGE);
+            a.setScene(new Scene(new BorderPane(p), 800, 600));
+            a.setTitle("swaswa-fx reown A");
+            a.setX(120);
+            a.setY(120);
+            a.show();
+            b.setScene(new Scene(new BorderPane(), 800, 600));
+            b.setTitle("swaswa-fx reown B");
+            b.setX(700);
+            b.setY(160);
+            return p;
+        });
+        try {
+            await(() -> fx(pane::getState) == WebviewPaneMfx.State.OPEN,
+                    () -> "the view opens over A (state " + fx(pane::getState) + ")");
+            long overlay = User32.findWindow(pane.nativeTitle());
+            assertThat(overlay).as("the native window, by its title").isNotZero();
+            await(() -> User32.isWindowVisible(overlay), "shown over A");
+            String view = fx(() -> pane.viewIdProperty().get());
+            long ownerA = fx(() -> NativeWindowHandle.of(a));
+            await(() -> User32.owner(overlay) == ownerA, "owned by stage A");
+
+            // Page state that only survives if the native view is NOT recreated.
+            assertThat(fx(() -> pane.eval("window.__keep = 1234; window.__keep")).get(10, TimeUnit.SECONDS).asInt())
+                    .isEqualTo(1234);
+
+            // Detach: move the pane's node into stage B, as the MDI desktop reparents a frame's content.
+            fx(() -> {
+                ((BorderPane) a.getScene().getRoot()).setCenter(null);
+                ((BorderPane) b.getScene().getRoot()).setCenter(pane);
+                b.show();
+                return null;
+            });
+            long ownerB = fx(() -> NativeWindowHandle.of(b));
+            await(() -> User32.owner(overlay) == ownerB && User32.isWindowVisible(overlay), "re-owned to B and shown");
+
+            assertThat(fx(() -> pane.viewIdProperty().get())).as("the same live view: not reopened").isEqualTo(view);
+            assertThat(User32.isWindow(overlay)).as("the same native window: not destroyed").isTrue();
+            assertThat(fx(() -> pane.eval("window.__keep")).get(10, TimeUnit.SECONDS).asInt())
+                    .as("the page kept its JS state across the move (no reload)").isEqualTo(1234);
+            assertThat(fx(pane::getState)).isEqualTo(WebviewPaneMfx.State.OPEN);
+            picture(b, "4-detached");
+
+            // Reattach to A: re-owned back, still the same live view and page.
+            fx(() -> {
+                ((BorderPane) b.getScene().getRoot()).setCenter(null);
+                ((BorderPane) a.getScene().getRoot()).setCenter(pane);
+                return null;
+            });
+            await(() -> User32.owner(overlay) == ownerA, "re-owned back to A");
+            assertThat(fx(() -> pane.viewIdProperty().get())).isEqualTo(view);
+            assertThat(fx(() -> pane.eval("window.__keep")).get(10, TimeUnit.SECONDS).asInt()).isEqualTo(1234);
+        } finally {
+            fx(() -> {
+                pane.dispose();
+                a.close();
+                b.close();
+                return null;
+            });
+        }
+    }
+
     /// Where Windows put the native window: exactly where the pane computed, and, checked independently, inside
     /// the stage's client area at the pane's offset (the top bar), as wide and high as the pane in pixels.
     private static void checkPlacement(Stage stage, WebviewPaneMfx pane, long overlay, long owner) throws Exception {
@@ -244,6 +312,8 @@ class WebviewPaneSmokeTest {
                 FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS));
         private static final MethodHandle CLIENT_TO_SCREEN = handle("ClientToScreen",
                 FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS));
+        private static final MethodHandle GET_WINDOW = handle("GetWindow",
+                FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_INT));
 
         private static MethodHandle handle(String name, FunctionDescriptor d) {
             return LINKER.downcallHandle(LIB.find(name).orElseThrow(), d);
@@ -303,6 +373,15 @@ class WebviewPaneSmokeTest {
                         r.get(ValueLayout.JAVA_INT, 8), r.get(ValueLayout.JAVA_INT, 12));
             } catch (Throwable t) {
                 throw t instanceof AssertionError e ? e : new AssertionError(t);
+            }
+        }
+
+        /// The window that owns `hwnd` (GetWindow GW_OWNER), 0 for none.
+        static long owner(long hwnd) {
+            try {
+                return ((MemorySegment) GET_WINDOW.invokeExact(MemorySegment.ofAddress(hwnd), 4)).address(); // GW_OWNER
+            } catch (Throwable t) {
+                throw new AssertionError(t);
             }
         }
     }
