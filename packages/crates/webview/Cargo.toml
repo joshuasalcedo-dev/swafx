@@ -1,0 +1,56 @@
+[package]
+name = "swaswa-webview-ffi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Generic webview runtime spoken to over frames (PROTOCOL.md): one event loop, many windows, and an extension point for extra subject namespaces."
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]
+tao = "0.38.0"
+wry = "0.58.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+log = "0.4"
+# A window's icon: the PNG Java sends, in base64, as RGBA pixels.
+base64 = "0.22"
+png = "0.18"
+# Native file dialogs and message boxes (feature `dialog`); on Linux through the XDG desktop portal.
+rfd = { version = "0.18", optional = true }
+# Waits for a dialog's answer on a thread of its own (feature `dialog`).
+pollster = { version = "1", optional = true }
+
+# The Win32 calls of features `dock` and `bridge`: child windows of ours, subclassing, the pointer, DWM.
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", optional = true, features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_HiDpi", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi"] }
+
+# Optional capabilities are restricted to app-created windows.
+[features]
+default = []
+# Window state, min size, geometry, monitors, theme, native handle, app.warm, focus/show that come
+# to the front, and the window events (resized, moved, focused, scale, system-theme, window-state,
+# close-requested, file-drop).
+window = []
+# view.<view>.devtools: open and close the developer tools, in release builds too (wry's devtools;
+# on macOS a private API, which App Store review refuses).
+devtools = ["wry/devtools"]
+# view.<view>.cookies.all / .set / .delete: the whole cookie store, written.
+cookie-store = []
+# app.dialog.file / app.dialog.message.
+dialog = ["dep:rfd", "dep:pollster"]
+# The page's comings and goings (page-load, title-changed, new-window, download), history, zoom,
+# print, clearing browsing data, the user agent, view.<view>.window and the taskbar's progress.
+navigation = []
+# Views inside other windows: embedded in a view's window (`parent`), owned by one (`owner`), moved
+# between windows (adopt, detach: docking, tearing off, MDI children), embedded in another program's
+# window by its handle (`parentWindow`, a JavaFX stage), the pointer (app.cursor, app.window-at) and
+# windows moved by a person (`move`). Moving between windows and `parentWindow` are Windows only.
+dock = ["dep:windows-sys"]
+# The page's bridge to Java (PROTOCOL.md §2.3–2.4): invoke, emit, the `swaswa` custom protocol
+# (large calls, controller routes, the app's files), canvases, shortcuts, and the page's own window
+# (moving, resizing it from its edges; a floating view's with `dock`). Windows Java opens only:
+# a window an extension opens never gets it.
+bridge = ["dep:windows-sys"]

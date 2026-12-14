@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+<?import io.joshuasalcedo.swafx.ui.core.button.ButtonMfx?>
+<?import io.joshuasalcedo.swafx.ui.core.badge.BadgeMfx?>
+<?import io.joshuasalcedo.swafx.ui.core.label.LabelMfx?>
+<?import io.joshuasalcedo.swafx.ui.core.node.*?>
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="demo.NodesController" styleClass="page" spacing="16">
+    <LabelMfx text="Node panels" styleClass="headline"/>
+    <LabelMfx text="Drag a panel between columns or detach it into its own window." styleClass="hint"/>
+    <HBox spacing="8">
+        <ButtonMfx text="Detach notes" fx:id="detach" styleClass="primary" onAction="#detach"/>
+        <ButtonMfx text="Dock all" fx:id="dock" variant="OUTLINE" onAction="#dock"/>
+    </HBox>
+    <ScrollPane fitToWidth="true" fitToHeight="true" VBox.vgrow="ALWAYS" hbarPolicy="NEVER">
+        <HBox spacing="18" minHeight="574">
+            <NodeContainer layout="VERTICAL" closable="false" prefWidth="400" HBox.hgrow="ALWAYS" styleClass="lane">
+                <NodeComponent fx:id="metrics" title="Weekly activity"><fx:include source="Metrics.fxml"/></NodeComponent>
+                <NodeComponent fx:id="checklist" title="Release checklist"><fx:include source="Tasks.fxml"/></NodeComponent>
+            </NodeContainer>
+            <NodeContainer layout="VERTICAL" closable="false" prefWidth="400" HBox.hgrow="ALWAYS" styleClass="lane">
+                <NodeComponent fx:id="memo" title="Notes"><fx:include source="Memo.fxml"/></NodeComponent>
+            </NodeContainer>
+        </HBox>
+    </ScrollPane>
+</VBox>

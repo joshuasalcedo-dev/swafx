@@ -1,0 +1,13 @@
+/rust-target/
+target/
+.idea/
+.vscode/
+*.iml
+*.log
+.DS_Store
+.env
+.env.*
+hs_err_pid*
+*.hprof
+/dist/
+*.dmp

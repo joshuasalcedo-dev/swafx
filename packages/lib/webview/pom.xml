@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>io.joshuasalcedo.swafx</groupId>
+        <artifactId>swafx-parent</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+        <relativePath>../../../pom.xml</relativePath>
+    </parent>
+
+    <groupId>io.joshuasalcedo.swafx</groupId>
+    <artifactId>swaswa-webview</artifactId>
+    <packaging>jar</packaging>
+    <name>Swaswa WebView</name>
+    <description>
+        Java binding (FFM) and Spring Boot starter for the native webview runtime in
+        packages/crates/webview, spoken to over the frames of its PROTOCOL.md.
+    </description>
+
+    <properties>
+        <!-- The JVM flag FFM needs: in the jar's manifest (for java -jar), on surefire's forked JVM,
+             and on the command line of any application that runs this library from its class path. -->
+        <native.access>--enable-native-access=ALL-UNNAMED</native.access>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.jspecify</groupId>
+            <artifactId>jspecify</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-autoconfigure</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>tools.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-configuration-processor</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-context</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.springframework.boot</groupId>
+                            <artifactId>spring-boot-configuration-processor</artifactId>
+                            <version>${spring-boot.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <configuration>
+                    <archive>
+                        <manifestEntries>
+                            <Enable-Native-Access>ALL-UNNAMED</Enable-Native-Access>
+                        </manifestEntries>
+                    </archive>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <!-- The tests run on the class path, as before module-info.java existed. A module-path app gives
+                         the JVM enable-native-access=io.joshuasalcedo.swafx.webview instead of ALL-UNNAMED. -->
+                    <useModulePath>false</useModulePath>
+                    <argLine>${native.access}</argLine>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+    <profiles>
+        <!-- Not active by default: the default build never runs cargo and bundles no native library.
+             This profile copies a library cargo has already built into the jar, where the loader
+             looks for it (natives/<os>-<arch>/<file>), e.g.
+
+               cargo build -p swaswa-webview-dylib
+               mvn -pl :swaswa-webview package -Dwebview.native.dir=rust-target/debug
+                   -Dwebview.native.file=swaswa_webview.dll -Dwebview.native.platform=windows-x64
+
+             The file must be the platform name of swaswa.webview.library.name (System.mapLibraryName). -->
+        <profile>
+            <id>bundle-native</id>
+            <activation>
+                <property>
+                    <name>webview.native.dir</name>
+                </property>
+            </activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-enforcer-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>bundle-native-inputs</id>
+                                <goals>
+                                    <goal>enforce</goal>
+                                </goals>
+                                <configuration>
+                                    <rules>
+                                        <requireProperty>
+                                            <property>webview.native.file</property>
+                                            <message>Set webview.native.file to the library's file name, e.g. swaswa_webview.dll</message>
+                                        </requireProperty>
+                                        <requireProperty>
+                                            <property>webview.native.platform</property>
+                                            <regex>(windows|linux|macos)-(x64|aarch64)</regex>
+                                            <message>Set webview.native.platform to the target, e.g. windows-x64 or linux-aarch64</message>
+                                        </requireProperty>
+                                        <requireFilesExist>
+                                            <files>
+                                                <file>${webview.native.dir}/${webview.native.file}</file>
+                                            </files>
+                                        </requireFilesExist>
+                                    </rules>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-resources-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>bundle-native</id>
+                                <phase>process-resources</phase>
+                                <goals>
+                                    <goal>copy-resources</goal>
+                                </goals>
+                                <configuration>
+                                    <outputDirectory>${project.build.outputDirectory}/natives/${webview.native.platform}</outputDirectory>
+                                    <resources>
+                                        <resource>
+                                            <directory>${webview.native.dir}</directory>
+                                            <filtering>false</filtering>
+                                            <includes>
+                                                <include>${webview.native.file}</include>
+                                            </includes>
+                                        </resource>
+                                    </resources>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+</project>

@@ -1,0 +1,236 @@
+/* SwaFX port of @swaswa/ui-native. The -nt colors come from styles/native.css. */
+.windows-look {
+    -nt-accent: #005fb8;
+    -nt-on-accent: #ffffff;
+    -nt-window: #f3f3f3;
+    -nt-surface: #fbfbfb;
+    -nt-surface-border: rgba(0, 0, 0, 0.0578);
+    -nt-text: rgba(0, 0, 0, 0.896);
+    -nt-text-secondary: rgba(0, 0, 0, 0.606);
+    -nt-text-disabled: rgba(0, 0, 0, 0.361);
+    -nt-control: rgba(255, 255, 255, 0.7);
+    -nt-control-hover: rgba(249, 249, 249, 0.5);
+    -nt-control-pressed: rgba(249, 249, 249, 0.3);
+    -nt-control-disabled: rgba(249, 249, 249, 0.3);
+    -nt-control-border: rgba(0, 0, 0, 0.0578);
+    -nt-control-border-bottom: rgba(0, 0, 0, 0.1622);
+    -nt-input-focused: #ffffff;
+    -nt-input-bottom: rgba(0, 0, 0, 0.4458);
+    -nt-subtle-hover: rgba(0, 0, 0, 0.0373);
+    -nt-subtle-pressed: rgba(0, 0, 0, 0.0241);
+    -nt-strong: rgba(0, 0, 0, 0.6063);
+    -nt-track: rgba(0, 0, 0, 0.4458);
+    -nt-error: #c42b1c;
+    -nt-focus: rgba(0, 0, 0, 0.896);
+    -nt-focus-inner: #ffffff;
+}
+
+.windows-look.dark {
+    -nt-accent: #60cdff;
+    -nt-on-accent: #000000;
+    -nt-window: #202020;
+    -nt-surface: #2b2b2b;
+    -nt-surface-border: rgba(0, 0, 0, 0.1);
+    -nt-text: #ffffff;
+    -nt-text-secondary: rgba(255, 255, 255, 0.786);
+    -nt-text-disabled: rgba(255, 255, 255, 0.3628);
+    -nt-control: rgba(255, 255, 255, 0.0605);
+    -nt-control-hover: rgba(255, 255, 255, 0.0837);
+    -nt-control-pressed: rgba(255, 255, 255, 0.0326);
+    -nt-control-disabled: rgba(255, 255, 255, 0.0419);
+    -nt-control-border: rgba(255, 255, 255, 0.0698);
+    -nt-control-border-bottom: rgba(255, 255, 255, 0.0465);
+    -nt-input-focused: #1f1f1f;
+    -nt-input-bottom: rgba(255, 255, 255, 0.5442);
+    -nt-subtle-hover: rgba(255, 255, 255, 0.0605);
+    -nt-subtle-pressed: rgba(255, 255, 255, 0.0419);
+    -nt-strong: rgba(255, 255, 255, 0.5442);
+    -nt-track: rgba(255, 255, 255, 0.5442);
+    -nt-error: #ff99a4;
+    -nt-focus: #ffffff;
+    -nt-focus-inner: rgba(0, 0, 0, 0.7);
+}
+
+.macos-look {
+    -nt-accent: #007aff;
+    -nt-on-accent: #ffffff;
+    -nt-window: #ececec;
+    -nt-surface: #ffffff;
+    -nt-surface-border: rgba(0, 0, 0, 0.1);
+    -nt-text: rgba(0, 0, 0, 0.85);
+    -nt-text-secondary: rgba(0, 0, 0, 0.5);
+    -nt-text-disabled: rgba(0, 0, 0, 0.25);
+    -nt-control: #ffffff;
+    -nt-control-hover: #ffffff;
+    -nt-control-pressed: #e5e5e5;
+    -nt-control-disabled: rgba(255, 255, 255, 0.5);
+    -nt-input: #ffffff;
+    -nt-input-border: rgba(0, 0, 0, 0.15);
+    -nt-group: rgba(0, 0, 0, 0.03);
+    -nt-group-border: rgba(0, 0, 0, 0.06);
+    -nt-segment-track: rgba(0, 0, 0, 0.06);
+    -nt-segment-selected: #ffffff;
+    -nt-switch-track: rgba(0, 0, 0, 0.09);
+    -nt-subtle-hover: rgba(0, 0, 0, 0.05);
+    -nt-subtle-pressed: rgba(0, 0, 0, 0.1);
+    -nt-strong: rgba(0, 0, 0, 0.25);
+    -nt-track: rgba(0, 0, 0, 0.08);
+    -nt-error: #ff3b30;
+}
+
+.macos-look.dark {
+    -nt-accent: #0a84ff;
+    -nt-window: #323232;
+    -nt-surface: #1e1e1e;
+    -nt-surface-border: rgba(0, 0, 0, 0.5);
+    -nt-text: rgba(255, 255, 255, 0.85);
+    -nt-text-secondary: rgba(255, 255, 255, 0.55);
+    -nt-text-disabled: rgba(255, 255, 255, 0.25);
+    -nt-control: rgba(255, 255, 255, 0.2);
+    -nt-control-hover: rgba(255, 255, 255, 0.24);
+    -nt-control-pressed: rgba(255, 255, 255, 0.32);
+    -nt-control-disabled: rgba(255, 255, 255, 0.08);
+    -nt-input: rgba(255, 255, 255, 0.05);
+    -nt-input-border: rgba(255, 255, 255, 0.12);
+    -nt-group: rgba(255, 255, 255, 0.04);
+    -nt-group-border: rgba(255, 255, 255, 0.07);
+    -nt-segment-track: rgba(0, 0, 0, 0.2);
+    -nt-segment-selected: rgba(255, 255, 255, 0.25);
+    -nt-switch-track: rgba(255, 255, 255, 0.1);
+    -nt-subtle-hover: rgba(255, 255, 255, 0.07);
+    -nt-subtle-pressed: rgba(255, 255, 255, 0.12);
+    -nt-strong: rgba(255, 255, 255, 0.3);
+    -nt-track: rgba(255, 255, 255, 0.1);
+    -nt-error: #ff453a;
+}
+
+/* Expose the palette to SwaFX controls and application styles. */
+.root.native-look {
+    -background: -nt-window;
+    -foreground: -nt-text;
+    -card: -nt-surface;
+    -card-foreground: -nt-text;
+    -muted: -nt-window;
+    -muted-foreground: -nt-text-secondary;
+    -border: -nt-surface-border;
+    -ring: -nt-accent;
+    -primary: -nt-accent;
+    -primary-foreground: -nt-on-accent;
+    -destructive: -nt-error;
+    -fx-background-color: -nt-window;
+    -fx-accent: -nt-accent;
+}
+.windows-look {
+    -fx-font-size: 14px;
+    -nt-input: -nt-control;
+    -nt-input-border: -nt-control-border;
+    -nt-switch-track: -nt-control;
+}
+.macos-look {
+    -fx-font-size: 13px;
+    -nt-control-border: -nt-input-border;
+}
+.native-look .mfx-button {
+    -fx-cursor: default;
+    -fx-text-fill: -nt-text;
+    -fx-background-color: -nt-control;
+    -fx-border-color: -nt-control-border;
+    -fx-border-width: 1;
+    -fx-effect: null;
+}
+.windows-look .mfx-button {
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-border-color: -nt-control-border -nt-control-border -nt-control-border-bottom -nt-control-border;
+}
+.macos-look .mfx-button {
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.16), 3, 0, 0, 1);
+}
+.windows-look .mfx-button-size-default { -fx-min-width: 96; -fx-min-height: 32; -fx-pref-height: 32; -fx-padding: 0 11; }
+.macos-look .mfx-button-size-default { -fx-min-width: 70; -fx-min-height: 22; -fx-pref-height: 22; -fx-padding: 0 10; -fx-font-size: 13px; }
+.native-look .mfx-button:hover { -fx-background-color: -nt-control-hover; }
+.native-look .mfx-button:armed { -fx-background-color: -nt-control-pressed; }
+.native-look .mfx-button-variant-default {
+    -fx-background-color: -nt-accent;
+    -fx-text-fill: -nt-on-accent;
+    -fx-border-color: transparent transparent rgba(0,0,0,0.26) transparent;
+}
+.macos-look .mfx-button-variant-default {
+    -fx-background-color: linear-gradient(to bottom, derive(-nt-accent, 18%), -nt-accent);
+}
+.native-look .mfx-button-variant-default .ikonli-font-icon { -fx-icon-color: -nt-on-accent; }
+.native-look .mfx-button-variant-default:hover { -fx-background-color: derive(-nt-accent, 10%); }
+.native-look .mfx-button-variant-default:armed { -fx-background-color: derive(-nt-accent, -15%); }
+.native-look .mfx-button-variant-destructive { -fx-background-color: -nt-error; -fx-text-fill: -nt-window; }
+.native-look .mfx-button-variant-ghost, .native-look .mfx-button-variant-link {
+    -fx-min-width: 0; -fx-background-color: transparent; -fx-border-color: transparent; -fx-effect: null;
+}
+.native-look .mfx-button-variant-link { -fx-text-fill: -nt-accent; }
+.native-look .mfx-button-variant-ghost:hover { -fx-background-color: -nt-subtle-hover; }
+.native-look .mfx-button-variant-ghost:armed { -fx-background-color: -nt-subtle-pressed; }
+.native-look .mfx-button:disabled { -fx-text-fill: -nt-text-disabled; -fx-background-color: -nt-control-disabled; -fx-opacity: 1; }
+.native-look .mfx-button:focus-visible { -fx-border-color: -nt-accent; -fx-border-insets: -2; }
+
+.native-look .mfx-input, .native-look .mfx-textarea, .native-look .mfx-search-field,
+.native-look .mfx-select, .native-look .mfx-combobox {
+    -fx-background-color: -nt-input;
+    -fx-border-color: -nt-input-border;
+    -fx-border-width: 1;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-text-fill: -nt-text;
+    -fx-prompt-text-fill: -nt-text-secondary;
+    -fx-highlight-fill: -nt-accent;
+    -fx-highlight-text-fill: -nt-on-accent;
+    -fx-effect: null;
+}
+.windows-look .mfx-input, .windows-look .mfx-search-field {
+    -fx-min-height: 32; -fx-pref-height: 32; -fx-padding: 0 11;
+    -fx-border-color: -nt-control-border -nt-control-border -nt-input-bottom -nt-control-border;
+}
+.windows-look .mfx-input:focused, .windows-look .mfx-textarea:focused, .windows-look .mfx-search-field:focused {
+    -fx-background-color: -nt-input-focused;
+    -fx-border-color: -nt-input-border -nt-input-border -nt-accent -nt-input-border;
+    -fx-border-width: 1 1 2 1; -fx-border-insets: 0;
+}
+.macos-look .mfx-input, .macos-look .mfx-search-field { -fx-min-height: 22; -fx-pref-height: 22; -fx-padding: 0 6; }
+.macos-look .mfx-input:focused, .macos-look .mfx-textarea:focused, .macos-look .mfx-search-field:focused {
+    -fx-border-color: -nt-accent; -fx-border-insets: -1; -fx-border-width: 2;
+}
+.native-look .mfx-input:invalid, .native-look .mfx-textarea:invalid { -fx-border-color: -nt-error; }
+.native-look .mfx-checkbox > .box { -fx-background-color: -nt-control; -fx-border-color: -nt-strong; }
+.windows-look .mfx-checkbox > .box { -fx-min-width: 20; -fx-pref-width: 20; -fx-max-width: 20; -fx-min-height: 20; -fx-pref-height: 20; -fx-max-height: 20; }
+.macos-look .mfx-checkbox > .box { -fx-min-width: 14; -fx-pref-width: 14; -fx-max-width: 14; -fx-min-height: 14; -fx-pref-height: 14; -fx-max-height: 14; }
+.native-look .mfx-checkbox:selected > .box { -fx-background-color: -nt-accent; -fx-border-color: -nt-accent; }
+.native-look .mfx-checkbox:selected > .box > .mark { -fx-background-color: -nt-on-accent; }
+.native-look .mfx-switch > .thumb-area { -fx-background-color: -nt-switch-track; -fx-background-radius: 12; -fx-border-radius: 12; }
+.windows-look .mfx-switch > .thumb-area { -fx-border-color: -nt-strong; }
+.windows-look .mfx-switch-size-default > .thumb-area { -fx-min-width: 40; -fx-pref-width: 40; -fx-max-width: 40; -fx-min-height: 20; -fx-pref-height: 20; -fx-max-height: 20; }
+.windows-look .mfx-switch-size-default > .thumb { -fx-min-width: 20; -fx-pref-width: 20; -fx-max-width: 20; -fx-min-height: 20; -fx-pref-height: 20; -fx-max-height: 20; -fx-background-insets: 5; -fx-background-color: -nt-text-secondary; }
+.macos-look .mfx-switch-size-default > .thumb-area { -fx-min-width: 38; -fx-pref-width: 38; -fx-max-width: 38; -fx-min-height: 22; -fx-pref-height: 22; -fx-max-height: 22; }
+.macos-look .mfx-switch-size-default > .thumb { -fx-min-width: 20; -fx-pref-width: 20; -fx-max-width: 20; -fx-min-height: 20; -fx-pref-height: 20; -fx-max-height: 20; -fx-background-color: white; }
+.native-look .mfx-switch:selected > .thumb-area { -fx-background-color: -nt-accent; -fx-border-color: -nt-accent; }
+.native-look .mfx-switch:selected > .thumb { -fx-background-color: -nt-on-accent; }
+.native-look .mfx-slider > .track { -fx-background-color: -nt-track; -fx-background-radius: 3; -fx-padding: 2; }
+.native-look .mfx-slider > .thumb {
+    -fx-background-color: -nt-surface, -nt-accent; -fx-background-insets: 0, 4;
+    -fx-padding: 10; -fx-background-radius: 10;
+}
+.macos-look .mfx-slider > .thumb { -fx-background-color: white; -fx-padding: 8; }
+.native-look .progress-bar > .bar { -fx-background-color: -nt-accent; }
+.native-look .mfx-card, .native-look .mfx-dialog-box, .native-look .mfx-node-component,
+.native-look .internal-window, .native-look .mfx-list, .native-look .mfx-table {
+    -fx-background-color: -nt-surface; -fx-border-color: -nt-surface-border;
+    -fx-background-radius: 8; -fx-border-radius: 8;
+}
+.macos-look .mfx-node-component, .macos-look .internal-window { -fx-background-radius: 10; -fx-border-radius: 10; }
+.native-look .internal-window-titlebar, .native-look .mfx-node-component-header {
+    -fx-background-color: -nt-window; -fx-background-radius: 8 8 0 0;
+    -fx-border-color: transparent transparent -nt-surface-border transparent;
+}
+.native-look .internal-window:active { -fx-border-color: -nt-accent; }
+.native-look .mfx-list .list-cell:filled:selected { -fx-background-color: -nt-accent; -fx-text-fill: -nt-on-accent; }
+.native-look .mfx-segmented-control { -fx-background-color: -nt-subtle-hover; }
+.native-look .mfx-segmented-item:selected { -fx-background-color: -nt-surface; }

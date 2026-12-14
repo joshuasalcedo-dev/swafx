@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>io.joshuasalcedo.swafx</groupId>
+        <artifactId>swafx-parent</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+        <relativePath>../../../pom.xml</relativePath>
+    </parent>
+
+    <groupId>io.joshuasalcedo.swafx</groupId>
+    <artifactId>swaswa-fx</artifactId>
+    <packaging>jar</packaging>
+    <name>Swaswa FX</name>
+    <description>
+        ModernFX: shadcn-style components, Tailwind classes and app state for JavaFX, on top of AtlantaFX.
+    </description>
+
+    <licenses>
+        <license>
+            <name>Apache License, Version 2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+        </license>
+    </licenses>
+
+    <properties>
+        <!-- Jackson 3, JUnit, AssertJ and JSpecify come from the Spring Boot parent's dependency management. -->
+        <javafx.version>27.0.1</javafx.version>
+        <atlantafx.version>3.0.0</atlantafx.version>
+        <controlsfx.version>11.2.7</controlsfx.version>
+        <ikonli.version>12.4.0</ikonli.version>
+        <testfx.version>4.0.18</testfx.version>
+        <monocle.version>21.0.2</monocle.version>
+
+        <!-- The showcase: mvn compile exec:java (add -Dmodernfx.dev=true for the developer tools). -->
+        <exec.mainClass>io.joshuasalcedo.swafx.ModernFXShowcase</exec.mainClass>
+        <exec-maven-plugin.version>3.8.0</exec-maven-plugin.version>
+
+        <!-- Tests run headless on TestFX Monocle, so no display is needed. -Dfx.test.argLine= (empty) runs them
+             in real windows instead. -->
+        <fx.test.argLine>-Dtestfx.headless=true -Dtestfx.robot=glass -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw -Dheadless.geometry=1920x1200-32</fx.test.argLine>
+        <!-- FFM (the Stage's window handle, swaswa-webview's binding) from the class path. -->
+        <native.access>--enable-native-access=ALL-UNNAMED</native.access>
+
+        <!-- The native webview library the showcase and the smoke test load when it exists
+             (cargo build -p swaswa-webview-dylib, from the repository root). -->
+        <swaswa.webview.library.path>${project.basedir}/../../../rust-target/debug/swaswa_webview.dll</swaswa.webview.library.path>
+    </properties>
+
+    <dependencies>
+        <!-- JavaFX. The platform jars (win/linux/mac) are picked by the openjfx parent pom. -->
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-controls</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-fxml</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+        <!-- Optional: only for wrapping Swing components (NodeComponent.from(title, jComponent)).
+             An app that does that adds javafx-swing itself. -->
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-swing</artifactId>
+            <version>${javafx.version}</version>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- Theme (Primer, Nord, Cupertino, Dracula) and extra controls/styles. -->
+        <dependency>
+            <groupId>io.github.mkpaz</groupId>
+            <artifactId>atlantafx-base</artifactId>
+            <version>${atlantafx.version}</version>
+        </dependency>
+
+        <!-- More controls: notifications, dialogs, validation, property sheets, CheckComboBox... -->
+        <dependency>
+            <groupId>org.controlsfx</groupId>
+            <artifactId>controlsfx</artifactId>
+            <version>${controlsfx.version}</version>
+        </dependency>
+
+        <!-- Icons (the packs AtlantaFX uses in its samples). -->
+        <dependency>
+            <groupId>org.kordamp.ikonli</groupId>
+            <artifactId>ikonli-javafx</artifactId>
+            <version>${ikonli.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.kordamp.ikonli</groupId>
+            <artifactId>ikonli-feather-pack</artifactId>
+            <version>${ikonli.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.kordamp.ikonli</groupId>
+            <artifactId>ikonli-material2-pack</artifactId>
+            <version>${ikonli.version}</version>
+        </dependency>
+
+        <!-- JSON for the saved state (PersistentStore). Version: swafx-parent. -->
+        <dependency>
+            <groupId>tools.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+
+        <!-- Optional: WebviewPaneMfx (ui.core.webview) shows a native webview over a region when the app adds
+             swaswa-webview itself and runs its WebviewRuntime. Without it the pane is a placeholder. Only the
+             FFM binding, client and runtime are used: the Spring starter's jars are left out. -->
+        <dependency>
+            <groupId>io.joshuasalcedo.swafx</groupId>
+            <artifactId>swaswa-webview</artifactId>
+            <version>${project.version}</version>
+            <optional>true</optional>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-autoconfigure</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.springframework</groupId>
+                    <artifactId>spring-context</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <!-- @Nullable / @NullMarked are only needed at compile time. -->
+        <dependency>
+            <groupId>org.jspecify</groupId>
+            <artifactId>jspecify</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- Tests -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.platform</groupId>
+            <artifactId>junit-platform-launcher</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testfx</groupId>
+            <artifactId>testfx-junit5</artifactId>
+            <version>${testfx.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testfx</groupId>
+            <artifactId>openjfx-monocle</artifactId>
+            <version>${monocle.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <!-- Tests run on the class path: TestFX and the tests reach into packages a module would have
+                         to open, and nothing here needs the module path. -->
+                    <useModulePath>false</useModulePath>
+                    <argLine>${native.access} ${fx.test.argLine}</argLine>
+                    <excludes>
+                        <!-- real windows: in the webview-smoke execution below -->
+                        <exclude>**/*SmokeTest.java</exclude>
+                    </excludes>
+                </configuration>
+                <executions>
+                    <!-- The real webview smoke test: a desktop session and real JavaFX windows (not Monocle), so its
+                         own JVM. Skipped unless -Dswaswa.webview.library.path=... is given on the command line. -->
+                    <execution>
+                        <id>webview-smoke</id>
+                        <goals>
+                            <goal>test</goal>
+                        </goals>
+                        <configuration>
+                            <argLine>${native.access}</argLine>
+                            <excludes combine.self="override"/>
+                            <includes>
+                                <include>**/*SmokeTest.java</include>
+                            </includes>
+                            <failIfNoTests>false</failIfNoTests>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>${exec-maven-plugin.version}</version>
+                <configuration>
+                    <mainClass>${exec.mainClass}</mainClass>
+                    <systemProperties>
+                        <!-- the showcase's webview page uses the library when this file exists -->
+                        <systemProperty>
+                            <key>swaswa.webview.library.path</key>
+                            <value>${swaswa.webview.library.path}</value>
+                        </systemProperty>
+                    </systemProperties>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

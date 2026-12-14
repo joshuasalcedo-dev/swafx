@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.VBox?>
+<?import io.joshuasalcedo.swafx.ui.core.badge.BadgeMfx?>
+<?import io.joshuasalcedo.swafx.ui.core.button.ButtonMfx?>
+<?import io.joshuasalcedo.swafx.ui.core.input.InputMfx?>
+<?import io.joshuasalcedo.swafx.ui.core.label.LabelMfx?>
+
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="io.joshuasalcedo.swafx.GreetingController"
+      spacing="12" alignment="CENTER_LEFT" fillWidth="false">
+    <padding><Insets top="28" right="28" bottom="28" left="28"/></padding>
+    <BadgeMfx fx:id="badge" text="SwaFX" variant="SECONDARY"/>
+    <LabelMfx text="What’s your name?"/>
+    <InputMfx fx:id="name" promptText="Your name" prefWidth="360" onAction="#greet"/>
+    <ButtonMfx fx:id="submit" text="Say hello" variant="OUTLINE" size="SM" onAction="#greet"/>
+    <LabelMfx fx:id="greeting" text="Press Enter or click Say hello."/>
+</VBox>

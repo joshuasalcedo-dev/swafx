@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+<?import io.joshuasalcedo.swafx.ui.core.button.ButtonMfx?>
+<?import io.joshuasalcedo.swafx.ui.core.badge.BadgeMfx?>
+<?import io.joshuasalcedo.swafx.ui.core.label.LabelMfx?>
+<?import io.joshuasalcedo.swafx.ui.core.checkbox.CheckboxMfx?>
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="demo.TasksController" spacing="13" styleClass="panel">
+    <LabelMfx fx:id="summary" styleClass="title"/>
+    <ProgressBar fx:id="progress" maxWidth="Infinity"/>
+    <CheckboxMfx fx:id="design" text="Review the design" selected="true"/>
+    <CheckboxMfx fx:id="tests" text="Run the test suite" selected="true"/>
+    <CheckboxMfx fx:id="notes" text="Write release notes"/>
+    <CheckboxMfx fx:id="publish" text="Publish the build"/>
+</VBox>

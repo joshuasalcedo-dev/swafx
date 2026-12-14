@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+<?import io.joshuasalcedo.swafx.ui.core.button.ButtonMfx?>
+<?import io.joshuasalcedo.swafx.ui.core.badge.BadgeMfx?>
+<?import io.joshuasalcedo.swafx.ui.core.label.LabelMfx?>
+<?import io.joshuasalcedo.swafx.ui.core.mdi.InternalWindow?>
+<InternalWindow xmlns:fx="http://javafx.com/fxml/1" id="Activity" title="Weekly activity" prefWidth="412" prefHeight="305">
+    <icon><FontIcon iconLiteral="fth-activity:15"/></icon>
+    <fx:include source="Metrics.fxml"/>
+</InternalWindow>

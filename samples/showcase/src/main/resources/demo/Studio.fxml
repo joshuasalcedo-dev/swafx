@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+<?import io.joshuasalcedo.swafx.ui.core.button.ButtonMfx?>
+<?import io.joshuasalcedo.swafx.ui.core.badge.BadgeMfx?>
+<?import io.joshuasalcedo.swafx.ui.core.label.LabelMfx?>
+<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="demo.StudioController" stylesheets="@studio.css">
+    <fx:define><ToggleGroup fx:id="navigation"/></fx:define>
+    <left>
+        <VBox styleClass="rail" prefWidth="214" spacing="7">
+            <HBox alignment="CENTER_LEFT" spacing="12" styleClass="brand">
+                <StackPane styleClass="logo"><FontIcon iconLiteral="fth-layers:21:white"/></StackPane>
+                <LabelMfx text="SwaFX" styleClass="brand-name"/>
+            </HBox>
+            <LabelMfx text="PLAYGROUND" styleClass="eyebrow"/>
+            <ToggleButton fx:id="desktopTab" text="MDI desktop" toggleGroup="$navigation" selected="true" styleClass="nav" maxWidth="Infinity">
+                <graphic><FontIcon iconLiteral="fth-monitor:16"/></graphic>
+            </ToggleButton>
+            <ToggleButton fx:id="nodesTab" text="Node panels" toggleGroup="$navigation" styleClass="nav" maxWidth="Infinity">
+                <graphic><FontIcon iconLiteral="fth-columns:16"/></graphic>
+            </ToggleButton>
+            <ToggleButton fx:id="controlsTab" text="Controls" toggleGroup="$navigation" styleClass="nav" maxWidth="Infinity">
+                <graphic><FontIcon iconLiteral="fth-sliders:16"/></graphic>
+            </ToggleButton>
+            <Region VBox.vgrow="ALWAYS"/>
+            <LabelMfx text="APPEARANCE" styleClass="eyebrow"/>
+            <fx:define><ToggleGroup fx:id="looks"/></fx:define>
+            <RadioButton fx:id="modernLook" text="ModernFX" toggleGroup="$looks" selected="true" userData="MODERNFX" onAction="#appearance"/>
+            <RadioButton fx:id="windowsLook" text="Windows 11" toggleGroup="$looks" userData="WINDOWS" onAction="#appearance"/>
+            <RadioButton fx:id="macosLook" text="macOS" toggleGroup="$looks" userData="MACOS" onAction="#appearance"/>
+            <RadioButton fx:id="iosLook" text="iOS" toggleGroup="$looks" userData="IOS" onAction="#appearance"/>
+            <Region minHeight="10"/>
+            <ButtonMfx fx:id="themeButton" text="Toggle theme" variant="OUTLINE" maxWidth="Infinity" onAction="#theme">
+                <graphic><FontIcon iconLiteral="fth-moon:15"/></graphic>
+            </ButtonMfx>
+        </VBox>
+    </left>
+    <center>
+        <StackPane>
+            <fx:include fx:id="desktop" source="Desktop.fxml"/>
+            <fx:include fx:id="nodes" source="Nodes.fxml"/>
+            <fx:include fx:id="controls" source="Controls.fxml"/>
+        </StackPane>
+    </center>
+</BorderPane>

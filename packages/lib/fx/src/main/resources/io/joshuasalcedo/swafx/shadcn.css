@@ -1,0 +1,471 @@
+/*
+ * The shadcn/ui look for JavaFX. Every color comes from the tokens in tokens.css (-background, -primary,
+ * -border, -ring-50...), so changing the tokens restyles everything. This file styles plain JavaFX controls;
+ * the ModernFX components (ButtonMfx, CardMfx...) are styled by components.css, generated from shadcn's .tsx.
+ *
+ * Focus rings: controls draw two borders, an outer 3px ring (transparent until focused) and the 1px border,
+ * so hover can change the background without touching the ring.
+ */
+
+/* ------------------------------------------------------------ base, and AtlantaFX following the tokens */
+
+.root {
+    -fx-font-size: 14px;
+    -fx-background-color: -background;
+    /* The text color the components and icons inside a part use, unless they set their own: a part with a text
+       color (text-destructive) sets it for everything inside, as color is inherited in CSS on the web. */
+    -mfx-text: -foreground;
+
+    -color-bg-default: -background;
+    -color-bg-overlay: -popover;
+    -color-bg-subtle: -muted;
+    -color-bg-inset: -muted;
+    -color-fg-default: -foreground;
+    -color-fg-muted: -muted-foreground;
+    -color-fg-subtle: -muted-foreground;
+    -color-fg-emphasis: -primary-foreground;
+    -color-border-default: -border;
+    -color-border-muted: -border;
+    -color-border-subtle: -border;
+    -color-accent-fg: -primary;
+    -color-accent-emphasis: -primary;
+    -color-accent-muted: -ring-50;
+    -color-accent-subtle: -accent;
+    -color-neutral-emphasis: -muted-foreground;
+    -color-neutral-muted: -muted;
+    -color-neutral-subtle: -accent;
+    -color-danger-fg: -destructive;
+    -color-danger-emphasis: -destructive;
+    -color-danger-muted: -destructive-20;
+    -color-danger-subtle: -destructive-10;
+    -color-separator: -border;
+    -color-shadow-default: rgba(0, 0, 0, 0.1);
+    -color-cell-bg: -background;
+    -color-cell-bg-odd: -background;
+    -color-cell-fg: -foreground;
+    -color-cell-bg-selected: -accent;
+    -color-cell-fg-selected: -accent-foreground;
+    -color-cell-bg-selected-focused: -accent;
+    -color-cell-fg-selected-focused: -accent-foreground;
+    -color-cell-border: -border;
+    -color-header-bg: -background;
+    -color-header-fg: -muted-foreground;
+    -color-slider-track: -muted;
+    -color-slider-track-progress: -primary;
+    -color-slider-thumb: -background;
+    -color-slider-thumb-border: -primary;
+    -color-progress-bar-track: -primary-20;
+    -color-progress-bar-fill: -primary;
+    -color-progress-indicator-track: -primary-20;
+    -color-progress-indicator-fill: -primary;
+    -color-chart-1: -chart-1;
+    -color-chart-2: -chart-2;
+    -color-chart-3: -chart-3;
+    -color-chart-4: -chart-4;
+    -color-chart-5: -chart-5;
+}
+
+.label {
+    -fx-text-fill: -mfx-text;
+}
+
+.ikonli-font-icon {
+    -fx-icon-color: -mfx-text;
+}
+
+/* ------------------------------------------------------------ Button (plain JavaFX buttons look like "outline") */
+
+.button {
+    -fx-background-color: -background;
+    -fx-background-insets: 0;
+    -fx-background-radius: 8;
+    -fx-border-color: transparent, -input;
+    -fx-border-width: 3, 1;
+    -fx-border-insets: -3, 0;
+    -fx-border-radius: 11, 8;
+    -fx-padding: 0 16;
+    -fx-min-height: 36;
+    -fx-pref-height: 36;
+    -fx-text-fill: -foreground;
+    -fx-font-size: 14px;
+    -fx-font-weight: 500;
+    -fx-graphic-text-gap: 8;
+    -fx-alignment: center;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.05), 3, 0, 0, 1);
+}
+
+.button:hover {
+    -fx-background-color: -accent;
+    -fx-text-fill: -accent-foreground;
+}
+
+.dark .button {
+    -fx-background-color: -input-30;
+}
+
+.dark .button:hover {
+    -fx-background-color: -input-50;
+}
+
+.button .ikonli-font-icon {
+    -fx-icon-color: -foreground;
+    -fx-icon-size: 16;
+}
+
+.button:hover .ikonli-font-icon {
+    -fx-icon-color: -accent-foreground;
+}
+
+/* JavaFX's default button (setDefaultButton) is shadcn's default variant. */
+.button:default {
+    -fx-background-color: -primary;
+    -fx-border-color: transparent, transparent;
+    -fx-text-fill: -primary-foreground;
+}
+
+.button:default:hover {
+    -fx-background-color: -primary-90;
+    -fx-text-fill: -primary-foreground;
+}
+
+.button:default .ikonli-font-icon {
+    -fx-icon-color: -primary-foreground;
+}
+
+.button:focus-visible {
+    -fx-border-color: -ring-50, -ring;
+}
+
+.button:disabled {
+    -fx-opacity: 0.5;
+}
+
+/* ------------------------------------------------------------ Input, Textarea, Select */
+
+.text-field,
+.text-area,
+.combo-box-base,
+.choice-box {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 8;
+    -fx-border-color: transparent, -input;
+    -fx-border-width: 3, 1;
+    -fx-border-insets: -3, 0;
+    -fx-border-radius: 11, 8;
+    -fx-text-fill: -foreground;
+    -fx-prompt-text-fill: -muted-foreground;
+    -fx-highlight-fill: -primary;
+    -fx-highlight-text-fill: -primary-foreground;
+    -fx-font-size: 14px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.05), 3, 0, 0, 1);
+}
+
+.text-field {
+    -fx-padding: 4 12;
+    -fx-min-height: 36;
+    -fx-pref-height: 36;
+}
+
+.dark .text-field,
+.dark .text-area,
+.dark .combo-box-base,
+.dark .choice-box {
+    -fx-background-color: -input-30;
+}
+
+.text-field:focused,
+.text-area:focused,
+.combo-box-base:focused,
+.choice-box:focused {
+    -fx-border-color: -ring-50, -ring;
+}
+
+.text-field:invalid,
+.text-area:invalid {
+    -fx-border-color: transparent, -destructive;
+}
+
+.text-field:invalid:focused,
+.text-area:invalid:focused {
+    -fx-border-color: -destructive-20, -destructive;
+}
+
+.text-field:disabled,
+.text-area:disabled,
+.combo-box-base:disabled,
+.choice-box:disabled {
+    -fx-opacity: 0.5;
+}
+
+.text-area {
+    -fx-padding: 0;
+    -fx-min-height: 64;
+}
+
+.text-area > .scroll-pane,
+.text-area > .scroll-pane > .viewport,
+.text-area > .scroll-pane > .corner {
+    -fx-background-color: transparent;
+}
+
+.text-area > .scroll-pane > .viewport > .content {
+    -fx-background-color: transparent;
+    -fx-padding: 8 12;
+}
+
+.combo-box-base,
+.choice-box {
+    -fx-padding: 0;
+    -fx-min-height: 36;
+    -fx-pref-height: 36;
+}
+
+.combo-box-base:hover,
+.choice-box:hover {
+    -fx-background-color: transparent;
+}
+
+.dark .combo-box-base:hover,
+.dark .choice-box:hover {
+    -fx-background-color: -input-50;
+}
+
+.combo-box > .list-cell,
+.choice-box > .label {
+    -fx-background-color: transparent;
+    -fx-text-fill: -foreground;
+    -fx-padding: 0 0 0 12;
+}
+
+.combo-box-base > .arrow-button,
+.choice-box > .open-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0 12 0 8;
+}
+
+.combo-box-base > .arrow-button > .arrow,
+.choice-box > .open-button > .arrow {
+    -fx-background-color: -muted-foreground;
+    -fx-shape: "M6 9l6 6 6-6";
+    -fx-padding: 3 5;
+    -fx-opacity: 0.5;
+}
+
+/* ------------------------------------------------------------ Popups: select lists, menus, tooltips */
+
+.combo-box-popup > .list-view,
+.context-menu,
+.menu-bar .context-menu,
+.choice-box .context-menu {
+    -fx-background-color: -popover;
+    -fx-background-insets: 0;
+    -fx-background-radius: 8;
+    -fx-border-color: -border;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+    -fx-padding: 4;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.1), 9, 0, 0, 4);
+}
+
+.combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell {
+    -fx-background-color: transparent;
+    -fx-background-radius: 6;
+    -fx-padding: 6 8;
+    -fx-text-fill: -popover-foreground;
+}
+
+.combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell:hover,
+.combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell:selected {
+    -fx-background-color: -accent;
+    -fx-text-fill: -accent-foreground;
+}
+
+.menu-item {
+    -fx-background-radius: 6;
+    -fx-padding: 6 8;
+}
+
+.menu-item > .label {
+    -fx-text-fill: -popover-foreground;
+}
+
+.menu-item:focused,
+.menu-item:hover {
+    -fx-background-color: -accent;
+}
+
+.menu-item:focused > .label,
+.menu-item:hover > .label {
+    -fx-text-fill: -accent-foreground;
+}
+
+.tooltip {
+    -fx-background-color: -primary;
+    -fx-background-radius: 6;
+    -fx-background-insets: 0;
+    -fx-text-fill: -primary-foreground;
+    -fx-padding: 6 12;
+    -fx-font-size: 12px;
+    -fx-effect: null;
+}
+
+/* ------------------------------------------------------------ Checkbox, Radio, Switch, Progress */
+
+.check-box {
+    -fx-text-fill: -foreground;
+    -fx-label-padding: 0 0 0 8;
+}
+
+.check-box > .box {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4;
+    -fx-border-color: transparent, -input;
+    -fx-border-width: 3, 1;
+    -fx-border-insets: -3, 0;
+    -fx-border-radius: 7, 4;
+    -fx-padding: 3;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.05), 3, 0, 0, 1);
+}
+
+.dark .check-box > .box {
+    -fx-background-color: -input-30;
+}
+
+.check-box > .box > .mark {
+    -fx-background-color: transparent;
+    -fx-min-width: 10;
+    -fx-max-width: 10;
+    -fx-min-height: 10;
+    -fx-max-height: 10;
+}
+
+.check-box:selected > .box,
+.check-box:indeterminate > .box {
+    -fx-background-color: -primary;
+    -fx-border-color: transparent, -primary;
+}
+
+.check-box:selected > .box > .mark,
+.check-box:indeterminate > .box > .mark {
+    -fx-background-color: -primary-foreground;
+}
+
+.check-box:focus-visible > .box {
+    -fx-border-color: -ring-50, -ring;
+}
+
+.check-box:disabled {
+    -fx-opacity: 0.5;
+}
+
+.radio-button {
+    -fx-text-fill: -foreground;
+    -fx-label-padding: 0 0 0 8;
+}
+
+.radio-button > .radio {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 9999;
+    -fx-border-color: transparent, -input;
+    -fx-border-width: 3, 1;
+    -fx-border-insets: -3, 0;
+    -fx-border-radius: 9999, 9999;
+    -fx-padding: 3;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.05), 3, 0, 0, 1);
+}
+
+.dark .radio-button > .radio {
+    -fx-background-color: -input-30;
+}
+
+.radio-button > .radio > .dot {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 9999;
+    -fx-padding: 4;
+    -fx-min-width: 8;
+    -fx-min-height: 8;
+}
+
+.radio-button:selected > .radio {
+    -fx-background-color: transparent;
+}
+
+.radio-button:selected > .radio > .dot {
+    -fx-background-color: -primary;
+}
+
+.radio-button:focus-visible > .radio {
+    -fx-border-color: -ring-50, -ring;
+}
+
+.radio-button:disabled {
+    -fx-opacity: 0.5;
+}
+
+/* AtlantaFX's ToggleSwitch as shadcn's Switch: a 32 x 18 track and a 16px thumb. */
+.toggle-switch > .thumb-area {
+    -fx-background-color: -input;
+    -fx-background-insets: 0;
+    -fx-background-radius: 9999;
+    -fx-padding: 9 16;
+}
+
+.dark .toggle-switch > .thumb-area {
+    -fx-background-color: -input-80;
+}
+
+.toggle-switch > .thumb {
+    -fx-background-color: -background;
+    -fx-background-insets: 1;
+    -fx-background-radius: 9999;
+    -fx-padding: 9;
+    -fx-opacity: 1;
+}
+
+.dark .toggle-switch > .thumb {
+    -fx-background-color: -foreground;
+}
+
+.toggle-switch:selected > .thumb-area {
+    -fx-background-color: -primary;
+}
+
+.toggle-switch:selected > .thumb,
+.dark .toggle-switch:selected > .thumb {
+    -fx-background-color: -primary-foreground;
+}
+
+.toggle-switch > .label-container > .label {
+    -fx-text-fill: -foreground;
+    -fx-padding: 0 8 0 0;
+}
+
+.toggle-switch:right > .label-container > .label {
+    -fx-padding: 0 0 0 8;
+}
+
+.toggle-switch:disabled {
+    -fx-opacity: 0.5;
+}
+
+.progress-bar {
+    -fx-padding: 0;
+    -fx-indeterminate-bar-length: 60;
+}
+
+.progress-bar > .track {
+    -fx-background-color: -primary-20;
+    -fx-background-insets: 0;
+    -fx-background-radius: 9999;
+}
+
+.progress-bar > .bar {
+    -fx-background-color: -primary;
+    -fx-background-insets: 0;
+    -fx-background-radius: 9999;
+    -fx-padding: 4;
+}

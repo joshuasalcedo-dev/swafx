@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+<?import io.joshuasalcedo.swafx.ui.core.button.ButtonMfx?>
+<?import io.joshuasalcedo.swafx.ui.core.badge.BadgeMfx?>
+<?import io.joshuasalcedo.swafx.ui.core.label.LabelMfx?>
+<VBox xmlns:fx="http://javafx.com/fxml/1" spacing="8" styleClass="panel">
+    <LabelMfx text="BUILD MINUTES" styleClass="eyebrow"/>
+    <HBox spacing="12" alignment="CENTER_LEFT">
+        <LabelMfx text="1,284" styleClass="headline"/>
+        <BadgeMfx text="+18% this week" variant="SECONDARY" styleClass="growth"/>
+    </HBox>
+    <HBox spacing="12" alignment="BOTTOM_CENTER" VBox.vgrow="ALWAYS">
+        <VBox alignment="BOTTOM_CENTER" spacing="7" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+            <Region prefHeight="42" styleClass="region-bar"/>
+            <LabelMfx text="Mon" styleClass="hint"/>
+        </VBox>
+        <VBox alignment="BOTTOM_CENTER" spacing="7" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+            <Region prefHeight="63" styleClass="region-bar"/>
+            <LabelMfx text="Tue" styleClass="hint"/>
+        </VBox>
+        <VBox alignment="BOTTOM_CENTER" spacing="7" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+            <Region prefHeight="49" styleClass="region-bar"/>
+            <LabelMfx text="Wed" styleClass="hint"/>
+        </VBox>
+        <VBox alignment="BOTTOM_CENTER" spacing="7" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+            <Region prefHeight="86" styleClass="region-bar"/>
+            <LabelMfx text="Thu" styleClass="hint"/>
+        </VBox>
+        <VBox alignment="BOTTOM_CENTER" spacing="7" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+            <Region prefHeight="68" styleClass="region-bar"/>
+            <LabelMfx text="Fri" styleClass="hint"/>
+        </VBox>
+        <VBox alignment="BOTTOM_CENTER" spacing="7" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+            <Region prefHeight="100" styleClass="peak"/>
+            <LabelMfx text="Sat" styleClass="hint"/>
+        </VBox>
+        <VBox alignment="BOTTOM_CENTER" spacing="7" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+            <Region prefHeight="79" styleClass="region-bar"/>
+            <LabelMfx text="Sun" styleClass="hint"/>
+        </VBox>
+    </HBox>
+</VBox>

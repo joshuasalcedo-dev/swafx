@@ -1,0 +1,40 @@
+.native-look.root { -studio: -nt-accent; -ink: -nt-accent; -tint: -nt-subtle-hover; }
+.ios-look.root { -studio: -ios-accent; -ink: -ios-accent; -tint: -ios-control; }
+.root { -studio: #5254d9; -tint: #ededff; -ink: #4446be; }
+.root.dark { -studio: #595bde; -tint: #28274a; -ink: #bfbcff; }
+.native-look.root.dark { -studio: -nt-accent; -ink: -nt-accent; -tint: -nt-subtle-hover; }
+.ios-look.root.dark { -studio: -ios-accent; -ink: -ios-accent; -tint: -ios-control; }
+.rail .radio-button { -fx-background-color: transparent; -fx-padding: 4 10; -fx-text-fill: -foreground; }
+.native-look .primary { -fx-text-fill: -nt-on-accent; }
+.native-look .page, .ios-look .page { -fx-background-color: -background; }
+.native-look .desktoppane, .native-look .lane { -fx-background-color: -nt-subtle-hover; }
+.ios-look .sheet { -fx-background-radius: 16; -fx-border-radius: 16; }
+.rail { -fx-padding: 28 16 20 16; -fx-background-color: -card; -fx-border-color: -border; -fx-border-width: 0 1 0 0; }
+.brand { -fx-padding: 0 6 34 6; }
+.logo { -fx-padding: 9; -fx-background-radius: 11; -fx-background-color: linear-gradient(to bottom right, #8585ff, #4946cc); }
+.brand-name { -fx-font-weight: bold; -fx-font-size: 21px; }
+.eyebrow { -fx-font-size: 11px; -fx-text-fill: -muted-foreground; -fx-font-weight: bold; }
+.rail .eyebrow { -fx-padding: 0 10 6 10; }
+.nav { -fx-graphic-text-gap: 12; -fx-alignment: center-left; -fx-background-radius: 9; -fx-border-width: 0; -fx-background-color: transparent; -fx-padding: 13; -fx-text-fill: -foreground; -fx-cursor: hand; }
+.nav .ikonli-font-icon { -fx-icon-color: -foreground; }
+.nav:hover { -fx-background-color: -muted; }
+.nav:selected { -fx-background-color: -tint; -fx-text-fill: -ink; -fx-font-weight: bold; }
+.nav:selected .ikonli-font-icon { -fx-icon-color: -ink; }
+.page { -fx-padding: 30; -fx-background-color: -background; }
+.headline { -fx-font-size: 28px; -fx-font-weight: bold; }
+.hint { -fx-text-fill: -muted-foreground; -fx-font-size: 13px; }
+.title { -fx-font-size: 16px; -fx-font-weight: bold; }
+.primary, .peak { -fx-background-color: -studio; -fx-text-fill: white; }
+.primary:hover { -fx-background-color: derive(-studio,-10%); }
+.panel { -fx-padding: 16 20; }
+.sheet, .lane, .desktoppane { -fx-background-color: -muted; -fx-background-radius: 14; }
+.lane { -fx-padding: 10; }
+.sheet { -fx-padding: 26; -fx-border-color: -border; -fx-border-radius: 14; -fx-background-color: -card; }
+.panel .region-bar { -fx-background-color: #acaaf6; }
+.panel .region-bar, .peak { -fx-background-radius: 5 5 2 2; }
+.growth { -fx-background-color: #d8f8e9; -fx-text-fill: #146746; }
+.progress-bar > .bar { -fx-background-color: -studio; }
+.sheet .mfx-slider > .track, .sheet .mfx-slider > .progress { -fx-background-radius: 3; }
+.sheet .mfx-slider > .thumb { -fx-background-radius: 14; }
+.logo .ikonli-font-icon { -fx-icon-color: white; }
+.page .scroll-pane, .page .scroll-pane > .viewport { -fx-background-color: transparent; -fx-padding: 0; }

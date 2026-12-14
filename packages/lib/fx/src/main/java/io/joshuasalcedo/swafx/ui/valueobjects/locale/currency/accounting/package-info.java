@@ -1,0 +1,1 @@
+package io.joshuasalcedo.swafx.ui.valueobjects.locale.currency.accounting;

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+<?import io.joshuasalcedo.swafx.ui.core.button.ButtonMfx?>
+<?import io.joshuasalcedo.swafx.ui.core.badge.BadgeMfx?>
+<?import io.joshuasalcedo.swafx.ui.core.label.LabelMfx?>
+<?import io.joshuasalcedo.swafx.ui.core.mdi.InternalWindow?>
+<InternalWindow xmlns:fx="http://javafx.com/fxml/1" id="Checklist" title="Release checklist" prefWidth="345" prefHeight="260">
+    <icon><FontIcon iconLiteral="fth-check-square:15"/></icon>
+    <fx:include source="Tasks.fxml"/>
+</InternalWindow>

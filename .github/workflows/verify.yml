@@ -1,0 +1,20 @@
+name: Verify
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - run: mvn -B -ntp verify
+      - run: rustup toolchain install stable --profile minimal --component clippy
+      - run: cargo +stable test --locked -p swaswa-webview-ffi --no-default-features
+      - run: cargo +stable test --locked -p swaswa-webview-ffi --features bridge
+      - run: cargo +stable test --locked --workspace
+      - run: cargo +stable clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo +stable build --locked -p swaswa-webview-dylib
