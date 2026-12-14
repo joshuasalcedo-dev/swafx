@@ -56,6 +56,11 @@ public final class ClientViewHost implements ViewHost {
     }
 
     @Override
+    public void setOwner(String view, long ownerWindow) {
+        client.setOwner(view, ownerWindow);
+    }
+
+    @Override
     public void navigate(String view, String url) {
         client.navigate(view, url);
     }

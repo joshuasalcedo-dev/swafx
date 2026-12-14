@@ -91,6 +91,8 @@
     {"subject": "view.wv-1.detach", "feature": "dock", "contentType": "application/json",
      "valid": [{"width": 640, "height": 480}, {"title": "Torn off", "x": 10, "y": 10, "width": 640, "height": 480}, {"width": 640, "height": 480, "followCursor": true}],
      "invalid": [{"title": "x"}, {"width": 640, "height": 480, "follow": true}]},
+    {"subject": "view.wv-1.set-owner", "feature": "dock", "contentType": "application/json",
+     "valid": [{"ownerWindow": 4242}], "invalid": [{}, {"ownerWindow": 4242, "x": 1}]},
     {"subject": "app.open", "feature": "bridge", "contentType": "application/json",
      "valid": [{"url": "https://app.example/", "origins": ["https://app.example", "null"], "navigation": ["https://docs.example"], "shortcuts": ["Mod+S", "Mod+Shift+P"]},
                {"url": "https://swaswa.localhost/app/", "assets": "web", "navigation": ["*"]}],

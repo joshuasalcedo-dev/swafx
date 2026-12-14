@@ -415,6 +415,15 @@ pub struct DetachBody {
     pub follow_cursor: bool,
 }
 
+/// Payload of `view.<view>.set-owner`: the native handle (HWND) of the window that owns this one
+/// now. Re-owns an open owned window (`ownerWindow`), keeping its page, so a host can move it to
+/// another of its windows (a detached MDI frame, say) without the view being recreated.
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct SetOwnerBody {
+    pub owner_window: isize,
+}
+
 /// Payload of `app.window-at`: a screen point (physical pixels), and a view to look past.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]

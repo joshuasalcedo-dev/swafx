@@ -142,6 +142,80 @@ class WebviewPaneMfxTest {
         assertThat(bounds(sent.getLast())).isEqualTo(last);
     }
 
+    // ------------------------------------------------------------------ reparenting (MDI detach)
+
+    @Test
+    void movingToAnotherStageReownsTheLiveViewWithoutReloading(FxRobot robot) {
+        // A window system that gives each stage its own handle, so moving the pane changes the owner.
+        var handles = new java.util.IdentityHashMap<Window, Long>();
+        AtomicInteger next = new AtomicInteger(0xB000);
+        WindowSystem perWindow = new WindowSystem() {
+            @Override
+            public boolean supported() {
+                return true;
+            }
+
+            @Override
+            public long handle(Window window) {
+                return handles.computeIfAbsent(window, w -> (long) next.incrementAndGet());
+            }
+
+            @Override
+            public ScreenMetrics metrics(Screen screen) {
+                Rectangle2D b = screen.getBounds();
+                return ScreenMetrics.uniform(b.getMinX(), b.getMinY(), screen.getOutputScaleX(), screen.getOutputScaleY());
+            }
+        };
+        FakeChannel ch = new FakeChannel();
+        WebviewPaneMfx p = fx(() -> {
+            WebviewPaneMfx x = new WebviewPaneMfx(new WebviewClient(ch, Duration.ofSeconds(5)), perWindow);
+            x.setPrefSize(300, 200);
+            x.setMinSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
+            x.setHtml("<p>keep me</p>");
+            scrolled.getChildren().addFirst(x);
+            return x;
+        });
+        await(() -> "show".equals(ch.lastVisibility()) && p.getState() == WebviewPaneMfx.State.OPEN, "shown over stage A");
+        String view = p.viewIdProperty().get();
+        long ownerA = ch.requests("open").getFirst().json().path("ownerWindow").asLong();
+
+        // Detach into a second stage, as the MDI desktop reparents a frame's content into a new Stage.
+        Stage b = fx(() -> {
+            Stage s = new Stage();
+            s.setScene(new Scene(new StackPane(), 600, 400));
+            s.setX(360);
+            s.setY(240);
+            return s;
+        });
+        robot.interact(() -> {
+            scrolled.getChildren().remove(p);
+            ((StackPane) b.getScene().getRoot()).getChildren().add(p);
+            b.show();
+        });
+        await(() -> !ch.requests("set-owner").isEmpty(), "re-owned to stage B");
+
+        assertThat(p.viewIdProperty().get()).as("the same live view: no reload").isEqualTo(view);
+        assertThat(ch.requests("open")).as("no second view opened").hasSize(1);
+        assertThat(ch.requests("close")).as("the view is not closed on the move").isEmpty();
+        long ownerB = ch.requests("set-owner").getLast().json().path("ownerWindow").asLong();
+        assertThat(ownerB).as("re-owned to B's handle").isNotEqualTo(ownerA);
+
+        // Reattach: re-owned back to stage A, still the same view.
+        robot.interact(() -> {
+            ((StackPane) b.getScene().getRoot()).getChildren().remove(p);
+            scrolled.getChildren().addFirst(p);
+        });
+        await(() -> ch.requests("set-owner").size() >= 2, "re-owned back to stage A");
+        assertThat(ch.requests("set-owner").getLast().json().path("ownerWindow").asLong()).isEqualTo(ownerA);
+        assertThat(p.viewIdProperty().get()).isEqualTo(view);
+        assertThat(ch.requests("open")).hasSize(1);
+
+        robot.interact(() -> {
+            p.dispose();
+            b.close();
+        });
+    }
+
     // ------------------------------------------------------------------ hiding and showing
 
     @Test

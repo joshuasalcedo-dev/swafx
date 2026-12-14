@@ -21,7 +21,7 @@ use serde_json::json;
 use crate::runtime::Target;
 
 use crate::frame::Message;
-use crate::payload::{self, AdoptBody, DetachBody, Outcome, PlaceBody, WindowAtBody};
+use crate::payload::{self, AdoptBody, DetachBody, Outcome, PlaceBody, SetOwnerBody, WindowAtBody};
 use crate::runtime::{emit, not_found, Frame, Instance, Opener, Views};
 
 /// The subjects about a window of one's own: an embedded view refuses them (`400`).
@@ -82,7 +82,7 @@ pub(crate) fn on_view(
     views: &mut Views,
 ) -> Option<Outcome> {
     let action = match rest {
-        [action @ ("place" | "front" | "floating" | "adopt" | "detach" | "client")] => *action,
+        [action @ ("place" | "front" | "floating" | "adopt" | "detach" | "client" | "set-owner")] => *action,
         _ => return None,
     };
     let Some(instance) = views.by_id.get(view) else { return Some(not_found(view)) };
@@ -92,6 +92,10 @@ pub(crate) fn on_view(
     Some(match action {
         "place" => match payload::json::<PlaceBody>(payload) {
             Ok(body) => place(view, instance, body),
+            Err(error) => error,
+        },
+        "set-owner" => match payload::json::<SetOwnerBody>(payload) {
+            Ok(body) => set_owner(view, instance, body),
             Err(error) => error,
         },
         "front" => front(view, instance),
@@ -161,6 +165,16 @@ fn client(view: &str, instance: &Instance) -> Outcome {
             Outcome::json(&json!({"x": at.x, "y": at.y, "width": size.width, "height": size.height, "scale": window.scale_factor()}))
         }
         Err(e) => Outcome::error(501, format!("a window's place is not known here: {e}")),
+    }
+}
+
+/// `view.<view>.set-owner`: re-owns an open owned window to a new owner (its native handle,
+/// HWND), keeping its page. For a window of its own only: an embedded or foreign view has no
+/// owner to change (`400`). The host repositions it after with `bounds`.
+fn set_owner(view: &str, instance: &Instance, body: SetOwnerBody) -> Outcome {
+    match &instance.frame {
+        Frame::Own(window) => native::set_owner(native::hwnd_of(window), body.owner_window),
+        _ => Outcome::error(400, format!("'{view}' is embedded: it has no window of its own to re-own")),
     }
 }
 
@@ -312,9 +326,9 @@ pub(crate) mod native {
     use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
     use windows_sys::Win32::UI::HiDpi::GetDpiForWindow;
     use windows_sys::Win32::UI::WindowsAndMessaging::{
-        CreateWindowExW, DefWindowProcW, DestroyWindow, HWND_TOP, IsWindow, RegisterClassExW, SW_HIDE, SW_SHOWNA, SWP_NOACTIVATE,
-        SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, SetWindowPos, ShowWindow, WM_DESTROY, WM_ERASEBKGND, WNDCLASSEXW, WS_CHILD,
-        WS_CLIPCHILDREN, WS_CLIPSIBLINGS, WS_EX_NOPARENTNOTIFY,
+        CreateWindowExW, DefWindowProcW, DestroyWindow, GWLP_HWNDPARENT, HWND_TOP, IsWindow, RegisterClassExW, SW_HIDE,
+        SW_SHOWNA, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, SetWindowLongPtrW, SetWindowPos, ShowWindow,
+        WM_DESTROY, WM_ERASEBKGND, WNDCLASSEXW, WS_CHILD, WS_CLIPCHILDREN, WS_CLIPSIBLINGS, WS_EX_NOPARENTNOTIFY,
     };
 
     use crate::frame::Message;
@@ -433,6 +447,19 @@ pub(crate) mod native {
     pub fn hwnd_of(window: &Window) -> isize {
         use tao::platform::windows::WindowExtWindows;
         window.hwnd()
+    }
+
+    /// Changes the owner of a top-level (not child) window: `GWLP_HWNDPARENT` is its owner, despite
+    /// the name. The window keeps staying above its owner, hiding and minimizing with it. Re-asserts
+    /// its z-order so it sits above the new owner at once, activating nothing. The host places it
+    /// again after with `bounds`.
+    pub fn set_owner(hwnd: isize, owner: isize) -> Outcome {
+        // SAFETY: our own window, on its thread; any isize is a valid new owner (0 removes it).
+        unsafe {
+            SetWindowLongPtrW(hwnd as HWND, GWLP_HWNDPARENT, owner);
+            SetWindowPos(hwnd as HWND, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        }
+        Outcome::ok()
     }
 
     /// Hands the mouse to the system's own moving of a child window, as a press on a title bar
@@ -627,6 +654,9 @@ pub(crate) mod native {
     pub fn hwnd_of(_window: &Window) -> isize {
         0
     }
+    pub fn set_owner(_hwnd: isize, _owner: isize) -> Outcome {
+        Outcome::error(501, ONLY_WINDOWS)
+    }
     #[cfg(feature = "bridge")]
     pub fn start_move(_hwnd: isize) {}
     #[cfg(feature = "bridge")]
@@ -652,5 +682,13 @@ mod tests {
         for subject in ["title", "size", "position", "bounds", "state", "min-size", "geometry", "monitors", "theme", "handle", "window", "progress"] {
             assert!(WINDOW_SUBJECTS.contains(&subject), "{subject}");
         }
+    }
+
+    #[test]
+    fn set_owner_needs_just_owner_window() {
+        assert!(crate::payload::json::<SetOwnerBody>(br#"{"ownerWindow":4242}"#).is_ok());
+        // ownerWindow is required (no default), and unknown keys are refused.
+        assert!(crate::payload::json::<SetOwnerBody>(b"{}").is_err());
+        assert!(crate::payload::json::<SetOwnerBody>(br#"{"ownerWindow":4242,"x":1}"#).is_err());
     }
 }
