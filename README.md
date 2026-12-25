@@ -2,6 +2,18 @@
 
 SwaFX is a JavaFX component library with an optional native WebView. Build a form in FXML, style it with the included themes, and add a browser when your application needs one.
 
+## Showcase
+
+![SwaFX Studio Walkthrough](image/showcase/swafx-showcase.gif)
+
+| MDI Desktop | Detachable Node Panels |
+| --- | --- |
+| ![MDI Desktop](image/showcase/01-mdi-desktop.png) | ![Detachable Node Panels](image/showcase/02-detachable-nodes.png) |
+
+### Four appearances, light and dark
+
+![SwaFX Appearances Grid](image/showcase/themes-grid.png)
+
 ## Run SwaFX Studio
 
 With JDK 25 and Maven 3.9, run the [FXML showcase](samples/showcase/README.md) from the repository root.
